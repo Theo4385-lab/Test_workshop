@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <link rel="icon" href="data:,">
+  <title>ตัวช่วยลดขนาดไฟล์</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      padding: 48px 20px;
+    }
+
+    button, select, input { font: inherit; }
+
+    .app {
+      width: min(100%, 820px);
+      margin: 0 auto;
+    }
+
+    header { margin-bottom: 28px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #6157d9;
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3rem);
+      letter-spacing: -.045em;
+      line-height: 1.15;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 12px 0 0;
+      color: #657087;
+      line-height: 1.7;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid #e1e6f0;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgb(34 45 80 / 7%);
+    }
+
+    .controls { padding: 24px; }
+
+    .drop-zone {
+      display: grid;
+      min-height: 180px;
+      place-content: center;
+      justify-items: center;
+      gap: 8px;
+      padding: 24px;
+      border: 2px dashed #cfd5e4;
+      border-radius: 14px;
+      background: #fafbff;
+      text-align: center;
+      transition: border-color .15s, background .15s;
+    }
+
+    .drop-zone.is-over {
+      border-color: #675ce7;
+      background: #f3f1ff;
+    }
+
+    .upload-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      margin-bottom: 3px;
+      border-radius: 13px;
+      background: #eeecff;
+      color: #5e53d6;
+      font-size: 1.35rem;
+    }
+
+    .drop-zone strong { font-size: 1rem; }
+    .hint { color: #768098; font-size: .86rem; }
+
+    .primary, .secondary, .download {
+      min-height: 42px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .12s, background .12s, opacity .12s;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+
+    .primary {
+      margin-top: 8px;
+      padding: 0 18px;
+      background: #5c52d6;
+      color: #fff;
+    }
+
+    .primary:hover:not(:disabled) { background: #4b42c2; }
+
+    .settings {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .field { display: grid; align-content: start; gap: 8px; }
+    .field label, .field-title { font-size: .88rem; font-weight: 700; }
+
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid #dce1ec;
+      border-radius: 9px;
+      background: #fff;
+      color: #172033;
+    }
+
+    .quality-setting {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: #5c52d6; }
+    #quality-value { min-width: 42px; color: #6157d9; font-weight: 750; text-align: right; }
+    .quality-note { min-height: 1.2em; color: #768098; font-size: .8rem; }
+
+    .privacy {
+      margin: 18px 0 0;
+      color: #68748a;
+      font-size: .84rem;
+      line-height: 1.6;
+    }
+
+    .file-section { border-top: 1px solid #edf0f5; }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px 12px;
+    }
+
+    .list-heading h2 { margin: 0; font-size: 1rem; }
+    #file-count { color: #788298; font-size: .84rem; }
+
+    .file-list { display: grid; }
+
+    .empty-state {
+      padding: 12px 24px 24px;
+      color: #788298;
+      font-size: .9rem;
+    }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-top: 1px solid #f0f2f6;
+    }
+
+    .file-main { min-width: 0; }
+    .file-name {
+      overflow: hidden;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-meta, .file-result {
+      margin-top: 4px;
+      color: #788298;
+      font-size: .8rem;
+    }
+
+    .file-result.success { color: #188452; }
+    .file-result.warning { color: #aa6514; }
+    .file-result.error { color: #c03d43; }
+
+    .row-actions { display: flex; align-items: center; gap: 8px; }
+
+    .secondary, .download {
+      min-height: 36px;
+      padding: 0 12px;
+      background: #f0efff;
+      color: #5248c4;
+      font-size: .84rem;
+    }
+
+    .secondary:hover:not(:disabled), .download:hover:not(:disabled) { background: #e6e3ff; }
+
+    .remove {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #788298;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    .remove:hover { background: #f4f5f8; color: #b2343d; }
+
+    .list-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 24px 22px;
+    }
+
+    .list-footer .primary { margin: 0; }
+    .clear-button {
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      color: #68748a;
+      cursor: pointer;
+      font-size: .84rem;
+    }
+
+    .clear-button:hover { color: #b2343d; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 600px) {
+      body { padding: 32px 14px; }
+      .controls { padding: 16px; }
+      .settings { grid-template-columns: 1fr; gap: 14px; }
+      .list-heading, .file-row, .list-footer { padding-right: 16px; padding-left: 16px; }
+      .file-row { align-items: start; }
+      .row-actions { gap: 5px; }
+      .secondary, .download { padding: 0 9px; }
+      .remove { flex: 0 0 30px; width: 30px; }
+      .file-name { max-width: 55vw; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">เครื่องมือบนเบราว์เซอร์</p>
+      <h1>ย่อขนาดไฟล์</h1>
+      <p class="intro">ลดขนาดรูปภาพ หรือบีบอัดไฟล์ประเภทอื่นเป็น GZIP ได้ในหน้าเว็บเดียว ใช้งานง่ายและไม่ต้องติดตั้งโปรแกรม</p>
+    </header>
+
+    <section class="panel" aria-label="เครื่องมือย่อขนาดไฟล์">
+      <div class="controls">
+        <div class="drop-zone" id="drop-zone">
+          <div class="upload-icon" aria-hidden="true">↥</div>
+          <strong>ลากไฟล์มาวางที่นี่</strong>
+          <span class="hint">หรือเลือกไฟล์จากอุปกรณ์ของคุณ</span>
+          <button class="primary" id="choose-files" type="button">เลือกไฟล์</button>
+          <input id="file-input" type="file" multiple hidden>
+        </div>
+
+        <div class="settings">
+          <div class="field">
+            <label for="compression-mode">วิธีบีบอัด</label>
+            <select id="compression-mode">
+              <option value="auto">อัตโนมัติ: ปรับรูปภาพ / GZIP ไฟล์อื่น</option>
+              <option value="gzip">GZIP ทุกไฟล์</option>
+            </select>
+          </div>
+          <div class="field" id="image-settings">
+            <label for="image-format">รูปแบบไฟล์รูปภาพ</label>
+            <select id="image-format">
+              <option value="image/webp">WebP (แนะนำ)</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG (ไม่สูญเสียคุณภาพ)</option>
+            </select>
+            <div class="quality-setting" id="quality-control">
+              <input id="quality" type="range" min="10" max="100" value="80" aria-label="คุณภาพรูปภาพ">
+              <output id="quality-value" for="quality">80%</output>
+            </div>
+            <span class="quality-note" id="quality-note">คุณภาพสูงขึ้น ไฟล์อาจมีขนาดใหญ่ขึ้น</span>
+          </div>
+        </div>
+        <p class="privacy">ไฟล์จะถูกประมวลผลในเบราว์เซอร์ของคุณและไม่ถูกอัปโหลดไปที่เซิร์ฟเวอร์ GZIP ใช้ได้กับไฟล์หลายชนิด แต่อาจลดขนาดไม่ได้กับไฟล์ที่ถูกบีบอัดมาแล้ว</p>
+      </div>
+
+      <section class="file-section" aria-label="รายการไฟล์">
+        <div class="list-heading">
+          <h2>ไฟล์ที่เลือก</h2>
+          <span id="file-count">0 ไฟล์</span>
+        </div>
+        <div class="file-list" id="file-list" aria-live="polite">
+          <div class="empty-state" id="empty-state">ยังไม่มีไฟล์ — เลือกหรือลากไฟล์มาวางเพื่อเริ่มต้น</div>
+        </div>
+        <div class="list-footer" id="list-footer" hidden>
+          <button class="clear-button" id="clear-files" type="button">ล้างรายการ</button>
+          <button class="primary" id="compress-all" type="button">บีบอัดทั้งหมด</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.querySelector("#file-input");
+    const dropZone = document.querySelector("#drop-zone");
+    const fileList = document.querySelector("#file-list");
+    const emptyState = document.querySelector("#empty-state");
+    const fileCount = document.querySelector("#file-count");
+    const listFooter = document.querySelector("#list-footer");
+    const compressAllButton = document.querySelector("#compress-all");
+    const modeSelect = document.querySelector("#compression-mode");
+    const imageSettings = document.querySelector("#image-settings");
+    const formatSelect = document.querySelector("#image-format");
+    const qualityInput = document.querySelector("#quality");
+    const qualityValue = document.querySelector("#quality-value");
+    const qualityControl = document.querySelector("#quality-control");
+    const qualityNote = document.querySelector("#quality-note");
+    const entries = [];
+    let activeJobs = 0;
+    let isBatching = false;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      const units = ["KB", "MB", "GB", "TB"];
+      let size = bytes / 1024;
+      let unit = 0;
+      while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit += 1;
+      }
+      return `${size.toFixed(size < 10 ? 1 : 0)} ${units[unit]}`;
+    }
+
+    function setResult(entry, message, kind = "") {
+      entry.result.textContent = message;
+      entry.result.className = `file-result${kind ? ` ${kind}` : ""}`;
+    }
+
+    function getImageOutputName(file, mimeType) {
+      const extension = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[mimeType];
+      const baseName = file.name.replace(/\.[^.]+$/, "") || file.name;
+      return `${baseName}.${extension}`;
+    }
+
+    async function compressImage(file) {
+      const bitmap = await createImageBitmap(file);
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("เบราว์เซอร์ไม่สามารถสร้างพื้นที่ประมวลผลรูปภาพได้");
+        context.drawImage(bitmap, 0, 0);
+        const mimeType = formatSelect.value;
+        const quality = Number(qualityInput.value) / 100;
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (result) => result ? resolve(result) : reject(new Error("แปลงรูปภาพไม่สำเร็จ")),
+            mimeType,
+            quality
+          );
+        });
+        return { blob, name: getImageOutputName(file, blob.type) };
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    async function compressGzip(file) {
+      if (!("CompressionStream" in window)) {
+        throw new Error("เบราว์เซอร์นี้ไม่รองรับ GZIP กรุณาใช้ Chrome, Edge, Firefox หรือ Safari รุ่นใหม่");
+      }
+      const stream = file.stream().pipeThrough(new CompressionStream("gzip"));
+      return { blob: await new Response(stream).blob(), name: `${file.name}.gz` };
+    }
+
+    function downloadResult(entry) {
+      if (!entry.output) return;
+      const url = URL.createObjectURL(entry.output.blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = entry.output.name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function compressEntry(entry) {
+      if (entry.busy || !entries.includes(entry)) return;
+      entry.busy = true;
+      activeJobs += 1;
+      entry.compressButton.disabled = true;
+      setResult(entry, "กำลังบีบอัด…");
+      try {
+        const useImageMode = modeSelect.value === "auto" && entry.file.type.startsWith("image/");
+        const output = useImageMode
+          ? await compressImage(entry.file)
+          : await compressGzip(entry.file);
+        entry.output = output;
+        const savedBytes = entry.file.size - output.blob.size;
+        const changePercent = entry.file.size === 0
+          ? 0
+          : Math.round(Math.abs(savedBytes) / entry.file.size * 100);
+        const resultMessage = savedBytes >= 0
+          ? `เสร็จแล้ว · เหลือ ${formatBytes(output.blob.size)} · ลดลง ${changePercent}%`
+          : `เสร็จแล้ว · เหลือ ${formatBytes(output.blob.size)} · ไฟล์ใหญ่ขึ้น ${changePercent}%`;
+        setResult(entry, resultMessage, savedBytes >= 0 ? "success" : "warning");
+        entry.downloadButton.hidden = false;
+        entry.downloadButton.disabled = false;
+      } catch (error) {
+        setResult(entry, error instanceof Error ? error.message : "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ", "error");
+      } finally {
+        entry.busy = false;
+        activeJobs -= 1;
+        entry.compressButton.disabled = false;
+        updateControls();
+      }
+    }
+
+    function updateControls() {
+      const hasFiles = entries.length > 0;
+      emptyState.hidden = hasFiles;
+      listFooter.hidden = !hasFiles;
+      fileCount.textContent = `${entries.length} ไฟล์`;
+      compressAllButton.disabled = activeJobs > 0 || isBatching;
+      document.querySelectorAll(".remove").forEach((button) => {
+        button.disabled = activeJobs > 0;
+      });
+    }
+
+    function addFile(file) {
+      const entry = { file, output: null, busy: false };
+      const row = document.createElement("div");
+      row.className = "file-row";
+
+      const main = document.createElement("div");
+      main.className = "file-main";
+      const name = document.createElement("div");
+      name.className = "file-name";
+      name.textContent = file.name;
+      name.title = file.name;
+      const meta = document.createElement("div");
+      meta.className = "file-meta";
+      meta.textContent = `${formatBytes(file.size)}${file.type ? ` · ${file.type}` : ""}`;
+      const result = document.createElement("div");
+      result.className = "file-result";
+      result.textContent = "พร้อมบีบอัด";
+      main.append(name, meta, result);
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const compressButton = document.createElement("button");
+      compressButton.className = "secondary";
+      compressButton.type = "button";
+      compressButton.textContent = "บีบอัด";
+      const downloadButton = document.createElement("button");
+      downloadButton.className = "download";
+      downloadButton.type = "button";
+      downloadButton.textContent = "ดาวน์โหลด";
+      downloadButton.hidden = true;
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove";
+      removeButton.type = "button";
+      removeButton.setAttribute("aria-label", `นำ ${file.name} ออกจากรายการ`);
+      removeButton.textContent = "×";
+
+      entry.result = result;
+      entry.compressButton = compressButton;
+      entry.downloadButton = downloadButton;
+      compressButton.addEventListener("click", () => compressEntry(entry));
+      downloadButton.addEventListener("click", () => downloadResult(entry));
+      removeButton.addEventListener("click", () => {
+        if (entry.busy) return;
+        const index = entries.indexOf(entry);
+        if (index !== -1) entries.splice(index, 1);
+        row.remove();
+        updateControls();
+      });
+      actions.append(compressButton, downloadButton, removeButton);
+      row.append(main, actions);
+      fileList.append(row);
+      entries.push(entry);
+      updateControls();
+    }
+
+    function addFiles(files) {
+      for (const file of files) addFile(file);
+      fileInput.value = "";
+    }
+
+    document.querySelector("#choose-files").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (event) => addFiles(event.target.files));
+    document.querySelector("#clear-files").addEventListener("click", () => {
+      if (activeJobs > 0) return;
+      entries.splice(0, entries.length);
+      fileList.querySelectorAll(".file-row").forEach((row) => row.remove());
+      updateControls();
+    });
+    compressAllButton.addEventListener("click", async () => {
+      if (activeJobs > 0 || isBatching) return;
+      isBatching = true;
+      updateControls();
+      try {
+        for (const entry of [...entries]) await compressEntry(entry);
+      } finally {
+        isBatching = false;
+        updateControls();
+      }
+    });
+    modeSelect.addEventListener("change", () => {
+      imageSettings.hidden = modeSelect.value === "gzip";
+    });
+    formatSelect.addEventListener("change", () => {
+      const isPng = formatSelect.value === "image/png";
+      qualityControl.hidden = isPng;
+      qualityNote.textContent = isPng
+        ? "PNG ไม่สูญเสียคุณภาพ แต่อาจไม่ได้ไฟล์ที่เล็กลง"
+        : "คุณภาพสูงขึ้น ไฟล์อาจมีขนาดใหญ่ขึ้น";
+    });
+    qualityInput.addEventListener("input", () => {
+      qualityValue.value = `${qualityInput.value}%`;
+      qualityValue.textContent = `${qualityInput.value}%`;
+    });
+
+    for (const eventName of ["dragenter", "dragover"]) {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.add("is-over");
+      });
+    }
+    for (const eventName of ["dragleave", "drop"]) {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.remove("is-over");
+      });
+    }
+    dropZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
+
+    updateControls();
+  </script>
+</body>
+</html>
